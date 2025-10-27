@@ -1,0 +1,76 @@
+services:
+  # Kiwix Server - Offline Wikipedia and other content
+  kiwix:
+    image: ghcr.io/kiwix/kiwix-serve:latest
+    container_name: offline-search-kiwix
+    ports:
+      - "8080:8080"
+    volumes:
+      # Mount directory containing .zim files
+      - ./data/zim:/data
+    command: /data/*.zim
+    networks:
+      - offline-search-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:8080"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Offline Search Engine
+  search-engine:
+    build: .
+    container_name: offline-search-engine
+    ports:
+      - "8000:8000"
+    environment:
+      - API_HOST=0.0.0.0
+      - API_PORT=8000
+      - KIWIX_URL=http://kiwix:8080
+    depends_on:
+      - kiwix
+    networks:
+      - offline-search-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import httpx; httpx.get('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Open WebUI - User interface for interacting with the search engine
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: offline-search-openwebui
+    ports:
+      - "3000:8080"
+    volumes:
+      # Persist Open WebUI data
+      - open-webui-data:/app/backend/data
+    environment:
+      # Configure Open WebUI to use our search engine
+      - ENABLE_RAG_WEB_SEARCH=true
+      - RAG_WEB_SEARCH_ENGINE=searxng
+      - RAG_WEB_SEARCH_RESULT_COUNT=10
+      - SEARXNG_QUERY_URL=http://search-engine:8000/api/search/searxng?q={query}&format=json&limit=10
+      # Disable other features that require internet
+      - ENABLE_OLLAMA_API=false
+      - ENABLE_OPENAI_API=false
+      # Vector DB settings
+      - VECTOR_DB=chroma
+      - CHROMA_TENANT=default_tenant
+      - CHROMA_DATABASE=default_database
+    depends_on:
+      - search-engine
+    networks:
+      - offline-search-network
+    restart: unless-stopped
+
+networks:
+  offline-search-network:
+    driver: bridge
+
+volumes:
+  open-webui-data:

@@ -1,0 +1,92 @@
+# Offline Search Engine Configuration
+
+search_engine:
+  # Path to store the search index
+  index_path: "./data/search_index"
+  
+  # Maximum number of results to return per query
+  max_results: 20
+  
+  # Minimum query length
+  min_query_length: 2
+  
+  # Auto-reindex on startup
+  auto_reindex_on_startup: true
+  
+  # Reindex interval in seconds (0 to disable)
+  reindex_interval: 3600
+
+# Data source connectors
+connectors:
+  # Kiwix server connector
+  kiwix:
+    enabled: true
+    url: "http://kiwix:8080"
+    # Optional authentication token
+    # token: "your_token_here"
+    
+    # Connection timeout in seconds
+    timeout: 30
+    
+    # Maximum documents to fetch per indexing run (0 for unlimited)
+    max_documents: 10000
+    
+    # Search specific content libraries (leave empty for all)
+    libraries: []
+    
+  # Local filesystem connector
+  filesystem:
+    enabled: false
+    
+    # Paths to index
+    paths:
+      - "/data/documents"
+    
+    # File extensions to index
+    file_extensions:
+      - ".txt"
+      - ".md"
+      - ".pdf"
+      - ".html"
+      - ".doc"
+      - ".docx"
+    
+    # Recursive search
+    recursive: true
+    
+    # Maximum file size in MB
+    max_file_size_mb: 10
+  
+  # Example: Confluence connector (not implemented yet)
+  # confluence:
+  #   enabled: false
+  #   url: "https://confluence.local"
+  #   username: "user"
+  #   password: "pass"
+  #   spaces: ["SPACE1", "SPACE2"]
+  
+  # Example: SharePoint connector (not implemented yet)
+  # sharepoint:
+  #   enabled: false
+  #   site_url: "https://sharepoint.local"
+  #   client_id: "client_id"
+  #   client_secret: "client_secret"
+
+# API server settings
+api:
+  host: "0.0.0.0"
+  port: 8000
+  
+  # Enable API docs
+  enable_docs: true
+  
+  # CORS settings
+  cors:
+    enabled: true
+    allow_origins:
+      - "*"
+    allow_methods:
+      - "GET"
+      - "POST"
+    allow_headers:
+      - "*"

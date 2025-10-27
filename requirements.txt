@@ -1,0 +1,20 @@
+# Core dependencies
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+pydantic==2.5.0
+pydantic-settings==2.1.0
+
+# Search engine
+Whoosh==2.7.4
+
+# HTTP client for connectors
+httpx==0.25.2
+aiohttp==3.9.1
+beautifulsoup4==4.12.2
+
+# Configuration
+PyYAML==6.0.1
+python-dotenv==1.0.0
+
+# Utilities
+python-multipart==0.0.6
